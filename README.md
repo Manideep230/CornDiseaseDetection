@@ -1,43 +1,36 @@
-# CornDiseaseDetection
+# Corn Leaf Disease Classification
 
-Download the dataset from this link https://www.kaggle.com/datasets/smaranjitghose/corn-or-maize-leaf-disease-dataset?resource=download
+A PyTorch image classifier that fine-tunes ResNet-18 to distinguish blight, common rust, gray leaf spot and healthy corn leaves.
 
-And add a folder named dataset in this directory, then transfer the content in downloaded zipped dataset
+## Prepare the images
 
-## Running the Project
+Download the [corn and maize leaf dataset](https://www.kaggle.com/datasets/smaranjitghose/corn-or-maize-leaf-disease-dataset). Extract the class folders directly under `dataset/` in the repository root.
 
-Step 1: Auto-label Dataset (Rule-Based Annotation)
+[Training](train_model.py) uses the alphabetical folder order from TorchVision ImageFolder. Check that the order matches the labels in [predict.py](predict.py) before interpreting predictions.
 
-```bash
-python auto_label.py
+```text
+dataset/
+├── Blight/
+├── Common_Rust/
+├── Gray_Leaf_Spot/
+└── Healthy/
 ```
 
-This generates a CSV file mapping images to labels using simple rules (color, lesion shape, etc.).
+## Train and evaluate
 
-Step 2: Train the Model
+In a Python virtual environment, run
 
-```bash
+```sh
+python -m pip install torch torchvision numpy matplotlib seaborn scikit-learn pillow
 python train_model.py
-```
-
-Trains a ResNet18 model on the dataset. Model checkpoints will be saved in the `models/` folder.
-
-Step 3: Evaluate the Model
-
-```bash
 python evaluate.py
+python predict.py
 ```
 
-Outputs confusion matrix, classification report, and accuracy.
+Training starts from ImageNet weights, splits the images 80/20 and writes the best checkpoint to `best_model.pth`. The prediction script reads [test_image2.jpeg](test_image2.jpeg) by default.
 
-Step 4: Predict on New Images
+**Interpreting results** — [evaluate.py](evaluate.py) reads the entire dataset directory, including training images. Its confusion matrix and classification report describe that collection. Use a separate test set to estimate performance on unseen leaves.
 
-```bash
-python predict.py --image path/to/test_image.jpg
-```
+## Optional rule-based labels
 
-Example:
-
-```bash
-python predict.py --image samples/disease1.jpg
-```
+Install `opencv-python` and `pandas`, then run `python auto_label.py` to generate `auto_labels.csv`. This is a separate experiment. The training script reads folder labels directly.
